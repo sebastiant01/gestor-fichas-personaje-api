@@ -7,6 +7,7 @@
 [![Redis](https://img.shields.io/badge/Redis-Cache-DC382D?logo=redis&logoColor=white)](https://redis.io/)
 [![Cloudinary](https://img.shields.io/badge/Cloudinary-Media-3448C5?logo=cloudinary&logoColor=white)](https://cloudinary.com/)
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
+[![AWS](https://img.shields.io/badge/AWS-Lambda%20%26%20EventBridge-FF9900?logo=amazonwebservices&logoColor=white)](https://aws.amazon.com/)
 [![Tests](https://img.shields.io/badge/Tests-138%20passing-brightgreen?logo=pytest&logoColor=white)](https://docs.pytest.org/)
 
 API REST desarrollada con **FastAPI** para la administración de universos alternos (*Alternative Universes* o **AUs**) y fichas de personajes de rol, concebida como herramienta de *worldbuilding* y gestión creativa. Permite estructurar y catalogar personajes por universo narrativo, almacenar imágenes en la nube, gestionar enlaces de música temática y realizar búsquedas avanzadas por múltiples criterios.
@@ -247,7 +248,7 @@ CLOUDINARY_API_SECRET=tu_api_secret
 
 # --- Caché en Redis ---
 REDIST_HOST_NAME=tu_redis_host   # Host o endpoint de Redis
-REDIS_PORT=6379                 # Puerto de Redis
+REDIS_PORT=6379                 # Puerto de Redis (local o el puerto de la base de datos online)
 REDIS_USERNAME=default          # Opcional según el proveedor
 REDIS_PASSWORD=tu_redis_password # Contraseña de Redis
 ```
@@ -377,6 +378,9 @@ pytest -n auto
   gunicorn -k uvicorn.workers.UvicornWorker api_config:app --bind 0.0.0.0:$PORT
   ```
 - **Variables de entorno**: Cargar en el panel de Render las variables detalladas en [Variables de entorno](#variables-de-entorno).
+
+### Prevención de *cold start* (AWS)
+Dado que el plan gratuito de Render suspende el servicio tras periodos de inactividad, se implementó una arquitectura *serverless* con **Amazon EventBridge Scheduler** y **AWS Lambda** que envía peticiones `GET` periódicas al endpoint `/health`. Esto mantiene la instancia activa dentro de la ventana de uso principal, eliminando los tiempos de arranque en frío (*cold starts*) y manteniéndose dentro de la capa gratuita de AWS.
 
 ### CORS y Frontend
 La API incluye configuración de `CORSMiddleware` en `api_config.py` admitiendo peticiones desde:
