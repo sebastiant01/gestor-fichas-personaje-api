@@ -51,9 +51,7 @@ def _cache_key_fichas_personajes(
         str: Clave Redis en el formato
         ``fichas:usuario:<id_usuario>:<id_au>:<offset>:<limit>``.
     """
-    return (
-        f"fichas:usuario:{id_usuario}:{id_au}:{offset}:{limit}:{orden_por or 'sin_orden'}"
-    )
+    return f"fichas:usuario:{id_usuario}:{id_au}:{offset}:{limit}:{orden_por or 'sin_orden'}"
 
 
 def crear_ficha_personaje(

@@ -27,7 +27,11 @@ def obtener_aus_por_id_usuario(
 ) -> list[Au]:
     """Lista AUs de un usuario con paginación ``offset``/``limit``."""
     return (
-        db.query(Au).filter(Au.id_usuario == id_usuario).offset(offset).limit(limit).all()
+        db.query(Au)
+        .filter(Au.id_usuario == id_usuario)
+        .offset(offset)
+        .limit(limit)
+        .all()
     )
 
 

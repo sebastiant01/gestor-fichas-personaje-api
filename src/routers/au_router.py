@@ -123,7 +123,11 @@ def obtener_fichas_de_au(
         AppException: Si el AU no pertenece al usuario autenticado (403).
     """
     return ficha_personaje_service.obtener_fichas_por_au(
-        db=db, id_usuario=get_id_usuario(payload=payload), id_au=id_au, page=page, limit=limit
+        db=db,
+        id_usuario=get_id_usuario(payload=payload),
+        id_au=id_au,
+        page=page,
+        limit=limit,
     )
 
 
