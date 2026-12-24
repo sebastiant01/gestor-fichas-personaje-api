@@ -139,7 +139,7 @@ def test_obtener_fichas_por_usuario_retorna_lista(
     db: Session, usuario_base: Usuario, ficha_base: FichaPersonaje
 ):
     resultado = ficha_personaje_repository.obtener_fichas_por_id_usuario(
-        db=db, id_usuario=usuario_base.id_usuario, skip=0, limit=100
+        db=db, id_usuario=usuario_base.id_usuario, offset=0, limit=100
     )
 
     assert isinstance(resultado, list)
@@ -150,7 +150,7 @@ def test_obtener_fichas_por_usuario_sin_fichas_retorna_lista_vacia(
     db: Session, usuario_base: Usuario
 ):
     resultado = ficha_personaje_repository.obtener_fichas_por_id_usuario(
-        db=db, id_usuario=usuario_base.id_usuario, skip=0, limit=100
+        db=db, id_usuario=usuario_base.id_usuario, offset=0, limit=100
     )
 
     assert resultado == []
@@ -166,7 +166,7 @@ def test_obtener_fichas_por_au_retorna_fichas(
         db=db,
         id_usuario=usuario_base.id_usuario,
         id_au=au_base.id_au,
-        skip=0,
+        offset=0,
         limit=100,
     )
 
@@ -187,7 +187,7 @@ def test_obtener_fichas_por_au_no_mezcla_aus(
         db=db,
         id_usuario=usuario_base.id_usuario,
         id_au=au_idols.id_au,
-        skip=0,
+        offset=0,
         limit=100,
     )
 
@@ -204,7 +204,7 @@ def test_obtener_fichas_por_nombre_existente(
         db=db,
         id_usuario=usuario_base.id_usuario,
         nombre_personaje="Sakura",
-        skip=0,
+        offset=0,
         limit=100,
     )
 
@@ -219,7 +219,7 @@ def test_obtener_fichas_por_nombre_inexistente_retorna_lista_vacia(
         db=db,
         id_usuario=usuario_base.id_usuario,
         nombre_personaje="Fantasma",
-        skip=0,
+        offset=0,
         limit=100,
     )
 
@@ -236,7 +236,7 @@ def test_obtener_fichas_por_signo_existente(
         db=db,
         id_usuario=usuario_base.id_usuario,
         signo_zodiacal="Aries",
-        skip=0,
+        offset=0,
         limit=100,
     )
 
@@ -251,7 +251,7 @@ def test_obtener_fichas_por_signo_inexistente_retorna_lista_vacia(
         db=db,
         id_usuario=usuario_base.id_usuario,
         signo_zodiacal="Escorpio",
-        skip=0,
+        offset=0,
         limit=100,
     )
 
@@ -265,7 +265,7 @@ def test_obtener_fichas_por_sexo_existente(
     db: Session, usuario_base: Usuario, ficha_base: FichaPersonaje
 ):
     resultado = ficha_personaje_repository.obtener_fichas_por_sexo(
-        db=db, id_usuario=usuario_base.id_usuario, sexo="Femenino", skip=0, limit=100
+        db=db, id_usuario=usuario_base.id_usuario, sexo="Femenino", offset=0, limit=100
     )
 
     assert len(resultado) == 1
@@ -276,7 +276,7 @@ def test_obtener_fichas_por_sexo_inexistente_retorna_lista_vacia(
     db: Session, usuario_base: Usuario
 ):
     resultado = ficha_personaje_repository.obtener_fichas_por_sexo(
-        db=db, id_usuario=usuario_base.id_usuario, sexo="Masculino", skip=0, limit=100
+        db=db, id_usuario=usuario_base.id_usuario, sexo="Masculino", offset=0, limit=100
     )
 
     assert resultado == []
@@ -292,7 +292,7 @@ def test_obtener_fichas_por_cumpleanos_existente(
         db=db,
         id_usuario=usuario_base.id_usuario,
         fecha_cumpleanos=date(2000, 4, 1),
-        skip=0,
+        offset=0,
         limit=100,
     )
 
@@ -306,7 +306,7 @@ def test_obtener_fichas_por_cumpleanos_inexistente_retorna_lista_vacia(
         db=db,
         id_usuario=usuario_base.id_usuario,
         fecha_cumpleanos=date(1999, 1, 1),
-        skip=0,
+        offset=0,
         limit=100,
     )
 
@@ -320,7 +320,7 @@ def test_obtener_fichas_por_dia_cumpleanos(
     db: Session, usuario_base: Usuario, ficha_base: FichaPersonaje
 ):
     resultado = ficha_personaje_repository.obtener_fichas_por_dia_cumpleanos(
-        db=db, id_usuario=usuario_base.id_usuario, dia=1, skip=0, limit=100
+        db=db, id_usuario=usuario_base.id_usuario, dia=1, offset=0, limit=100
     )
 
     assert len(resultado) >= 1
@@ -330,7 +330,7 @@ def test_obtener_fichas_por_mes_cumpleanos(
     db: Session, usuario_base: Usuario, ficha_base: FichaPersonaje
 ):
     resultado = ficha_personaje_repository.obtener_fichas_por_mes_cumpleanos(
-        db=db, id_usuario=usuario_base.id_usuario, mes=4, skip=0, limit=100
+        db=db, id_usuario=usuario_base.id_usuario, mes=4, offset=0, limit=100
     )
 
     assert len(resultado) >= 1
@@ -340,7 +340,7 @@ def test_obtener_fichas_por_dia_sin_resultados(
     db: Session, usuario_base: Usuario, ficha_base: FichaPersonaje
 ):
     resultado = ficha_personaje_repository.obtener_fichas_por_dia_cumpleanos(
-        db=db, id_usuario=usuario_base.id_usuario, dia=15, skip=0, limit=100
+        db=db, id_usuario=usuario_base.id_usuario, dia=15, offset=0, limit=100
     )
 
     assert resultado == []
@@ -400,13 +400,13 @@ def test_eliminar_ficha_reduce_conteo(
     db: Session, usuario_base: Usuario, ficha_base: FichaPersonaje
 ):
     antes = ficha_personaje_repository.obtener_fichas_por_id_usuario(
-        db=db, id_usuario=usuario_base.id_usuario, skip=0, limit=100
+        db=db, id_usuario=usuario_base.id_usuario, offset=0, limit=100
     )
     assert len(antes) == 1
 
     ficha_personaje_repository.eliminar_ficha(db=db, ficha=ficha_base)
 
     despues = ficha_personaje_repository.obtener_fichas_por_id_usuario(
-        db=db, id_usuario=usuario_base.id_usuario, skip=0, limit=100
+        db=db, id_usuario=usuario_base.id_usuario, offset=0, limit=100
     )
     assert len(despues) == 0

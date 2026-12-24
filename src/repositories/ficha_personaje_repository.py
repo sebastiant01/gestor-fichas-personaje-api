@@ -26,7 +26,7 @@ def crear_ficha_personaje(db: Session, ficha: FichaPersonaje) -> FichaPersonaje:
 def obtener_fichas_por_id_usuario(
     db: Session,
     id_usuario: uuid.UUID,
-    skip: int,
+    offset: int,
     limit: int,
     orden_por: Optional[str] = None,
 ) -> list[FichaPersonaje]:
@@ -38,7 +38,7 @@ def obtener_fichas_por_id_usuario(
     elif orden_por == "asc":
         query = query.order_by(FichaPersonaje.fecha_creacion.asc())
 
-    return query.offset(skip).limit(limit).all()
+    return query.offset(offset).limit(limit).all()
 
 
 def obtener_ficha_por_id(db: Session, id_ficha: uuid.UUID) -> FichaPersonaje | None:
@@ -51,20 +51,20 @@ def obtener_ficha_por_id(db: Session, id_ficha: uuid.UUID) -> FichaPersonaje | N
 
 
 def obtener_fichas_por_au(
-    db: Session, id_usuario: uuid.UUID, id_au: uuid.UUID, skip: int, limit: int
+    db: Session, id_usuario: uuid.UUID, id_au: uuid.UUID, offset: int, limit: int
 ) -> list[FichaPersonaje]:
     """Fichas de un AU concreto pertenecientes al usuario."""
     return (
         db.query(FichaPersonaje)
         .filter(FichaPersonaje.id_usuario == id_usuario, FichaPersonaje.id_au == id_au)
-        .offset(skip)
+        .offset(offset)
         .limit(limit)
         .all()
     )
 
 
 def obtener_fichas_por_nombre_personaje(
-    db: Session, id_usuario: uuid.UUID, nombre_personaje: str, skip: int, limit: int
+    db: Session, id_usuario: uuid.UUID, nombre_personaje: str, offset: int, limit: int
 ) -> list[FichaPersonaje]:
     """Fichas cuyo ``nombre_personaje`` coincide (puede haber varias en distintos AUs)."""
     return (
@@ -73,14 +73,14 @@ def obtener_fichas_por_nombre_personaje(
             FichaPersonaje.id_usuario == id_usuario,
             FichaPersonaje.nombre_personaje == nombre_personaje,
         )
-        .offset(skip)
+        .offset(offset)
         .limit(limit)
         .all()
     )
 
 
 def obtener_fichas_por_signo(
-    db: Session, id_usuario: uuid.UUID, signo_zodiacal: str, skip: int, limit: int
+    db: Session, id_usuario: uuid.UUID, signo_zodiacal: str, offset: int, limit: int
 ) -> list[FichaPersonaje]:
     """Fichas filtradas por signo zodiacal."""
     return (
@@ -89,14 +89,14 @@ def obtener_fichas_por_signo(
             FichaPersonaje.id_usuario == id_usuario,
             FichaPersonaje.signo_zodiacal == signo_zodiacal,
         )
-        .offset(skip)
+        .offset(offset)
         .limit(limit)
         .all()
     )
 
 
 def obtener_fichas_por_sexo(
-    db: Session, id_usuario: uuid.UUID, sexo: str, skip: int, limit: int
+    db: Session, id_usuario: uuid.UUID, sexo: str, offset: int, limit: int
 ) -> list[FichaPersonaje]:
     """Fichas filtradas por sexo."""
     return (
@@ -105,14 +105,14 @@ def obtener_fichas_por_sexo(
             FichaPersonaje.id_usuario == id_usuario,
             FichaPersonaje.sexo == sexo,
         )
-        .offset(skip)
+        .offset(offset)
         .limit(limit)
         .all()
     )
 
 
 def obtener_fichas_por_cumpleanos(
-    db: Session, id_usuario: uuid.UUID, fecha_cumpleanos: date, skip: int, limit: int
+    db: Session, id_usuario: uuid.UUID, fecha_cumpleanos: date, offset: int, limit: int
 ) -> list[FichaPersonaje]:
     """Fichas con ``fecha_cumpleanos`` exacta."""
     return (
@@ -121,14 +121,14 @@ def obtener_fichas_por_cumpleanos(
             FichaPersonaje.id_usuario == id_usuario,
             FichaPersonaje.fecha_cumpleanos == fecha_cumpleanos,
         )
-        .offset(skip)
+        .offset(offset)
         .limit(limit)
         .all()
     )
 
 
 def obtener_fichas_por_dia_cumpleanos(
-    db: Session, id_usuario: uuid.UUID, dia: int, skip: int, limit: int
+    db: Session, id_usuario: uuid.UUID, dia: int, offset: int, limit: int
 ) -> list[FichaPersonaje]:
     """Fichas cuyo día del mes de cumpleaños coincide (1–31)."""
     statement = (
@@ -137,14 +137,14 @@ def obtener_fichas_por_dia_cumpleanos(
             extract("day", FichaPersonaje.fecha_cumpleanos) == dia,
             FichaPersonaje.id_usuario == id_usuario,
         )
-        .offset(skip)
+        .offset(offset)
         .limit(limit)
     )
     return list(db.scalars(statement=statement).all())
 
 
 def obtener_fichas_por_mes_cumpleanos(
-    db: Session, id_usuario: uuid.UUID, mes: int, skip: int, limit: int
+    db: Session, id_usuario: uuid.UUID, mes: int, offset: int, limit: int
 ) -> list[FichaPersonaje]:
     """Fichas cuyo mes de cumpleaños coincide (1–12)."""
     statement = (
@@ -153,7 +153,7 @@ def obtener_fichas_por_mes_cumpleanos(
             extract("month", FichaPersonaje.fecha_cumpleanos) == mes,
             FichaPersonaje.id_usuario == id_usuario,
         )
-        .offset(skip)
+        .offset(offset)
         .limit(limit)
     )
     return list(db.scalars(statement=statement).all())

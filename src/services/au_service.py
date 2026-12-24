@@ -82,18 +82,18 @@ def crear_au(
 
 
 def obtener_aus_por_usuario(
-    db: Session, id_usuario: uuid.UUID, skip: int = 0, limit: int = 100
+    db: Session, id_usuario: uuid.UUID, page: int = 1, limit: int = 10
 ) -> list[Au] | list[dict]:
     """Lista los AUs de un usuario, sirviendo desde cache cuando es posible.
 
     Si existe una respuesta cacheada para la combinación de usuario,
-    ``skip`` y ``limit``, se devuelve tal cual; en caso contrario se
+    ``page`` y ``limit``, se devuelve tal cual; en caso contrario se
     consulta la base de datos y se guarda el resultado en cache.
 
     Args:
         db: Sesión de base de datos.
         id_usuario: Identificador UUID del usuario propietario.
-        skip: Cantidad de registros a omitir.
+        page: Número de página para paginación (base 1).
         limit: Cantidad máxima de registros a devolver.
 
     Returns:
@@ -106,8 +106,9 @@ def obtener_aus_por_usuario(
     if resultado_cache:
         return resultado_cache
 
+    offset = (page - 1) * limit if page > 0 else 0
     aus = au_repository.obtener_aus_por_id_usuario(
-        db=db, id_usuario=id_usuario, skip=skip, limit=limit
+        db=db, id_usuario=id_usuario, offset=offset, limit=limit
     )
     aus_json = json.dumps(
         [AuResponse.model_validate(au).model_dump(mode="json") for au in aus]

@@ -23,11 +23,11 @@ def obtener_au_por_id(db: Session, id_au: uuid.UUID) -> Au | None:
 
 
 def obtener_aus_por_id_usuario(
-    db: Session, id_usuario: uuid.UUID, skip: int, limit: int
+    db: Session, id_usuario: uuid.UUID, offset: int, limit: int
 ) -> list[Au]:
-    """Lista AUs de un usuario con paginación ``skip``/``limit``."""
+    """Lista AUs de un usuario con paginación ``offset``/``limit``."""
     return (
-        db.query(Au).filter(Au.id_usuario == id_usuario).offset(skip).limit(limit).all()
+        db.query(Au).filter(Au.id_usuario == id_usuario).offset(offset).limit(limit).all()
     )
 
 
