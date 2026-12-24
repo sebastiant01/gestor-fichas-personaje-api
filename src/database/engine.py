@@ -7,7 +7,7 @@ Lee ``DATABASE_URL`` desde el entorno y configura pool con pre-ping y SSL.
 import os
 
 from dotenv import load_dotenv
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, NullPool
 
 load_dotenv()
 
@@ -19,7 +19,6 @@ if not DATABASE_URL:
 engine = create_engine(
     DATABASE_URL,
     echo=False,
-    pool_pre_ping=True,
-    pool_recycle=300,
+    poolclass=NullPool,
     connect_args={"sslmode": "require"},
 )
