@@ -21,8 +21,8 @@ au_router: APIRouter = APIRouter(prefix="/aus", tags=["AUs"])
 def obtener_aus_por_id_usuario(
     db: Annotated[Session, Depends(get_db)],
     payload: Annotated[dict[str, Any], Depends(verificar_admin)],
-    skip: Annotated[int, Query(ge=0)] = 0,
-    limit: Annotated[int, Query(ge=1, le=100)] = 100,
+    page: Annotated[int, Query(ge=1)] = 1,
+    limit: Annotated[int, Query(ge=1, le=100)] = 10,
 ):
     """Lista los AUs pertenecientes al usuario autenticado.
 
@@ -30,14 +30,14 @@ def obtener_aus_por_id_usuario(
         db: Sesión de base de datos inyectada por dependencia.
         payload: Payload del JWT verificado, usado para obtener el id de
             usuario.
-        skip: Cantidad de registros a omitir para paginación.
+        page: Número de página para paginación (base 1).
         limit: Cantidad máxima de registros a devolver.
 
     Returns:
         list[AuResponse]: AUs del usuario autenticado.
     """
     return au_service.obtener_aus_por_usuario(
-        db=db, id_usuario=get_id_usuario(payload=payload), skip=skip, limit=limit
+        db=db, id_usuario=get_id_usuario(payload=payload), page=page, limit=limit
     )
 
 
@@ -105,6 +105,8 @@ def obtener_fichas_de_au(
     id_au: UUID,
     db: Annotated[Session, Depends(get_db)],
     payload: Annotated[dict[str, Any], Depends(verificar_admin)],
+    page: Annotated[int, Query(ge=1)] = 1,
+    limit: Annotated[int, Query(ge=1, le=100)] = 10,
 ):
     """Lista las fichas de personaje pertenecientes al AU indicado.
 
@@ -121,7 +123,11 @@ def obtener_fichas_de_au(
         AppException: Si el AU no pertenece al usuario autenticado (403).
     """
     return ficha_personaje_service.obtener_fichas_por_au(
-        db=db, id_usuario=get_id_usuario(payload=payload), id_au=id_au
+        db=db,
+        id_usuario=get_id_usuario(payload=payload),
+        id_au=id_au,
+        page=page,
+        limit=limit,
     )
 
 

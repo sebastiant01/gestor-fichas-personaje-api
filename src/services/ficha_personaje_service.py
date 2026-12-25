@@ -34,8 +34,8 @@ from fastapi import status, UploadFile
 def _cache_key_fichas_personajes(
     id_usuario: uuid.UUID,
     id_au: uuid.UUID | None = None,
-    skip: int = 0,
-    limit: int = 100,
+    offset: int = 0,
+    limit: int = 10,
     orden_por: Optional[str] = None,
 ):
     """Construye la clave Redis para listados de fichas de personaje.
@@ -44,16 +44,14 @@ def _cache_key_fichas_personajes(
         id_usuario: Identificador UUID del usuario propietario.
         id_au: Identificador UUID del AU para filtrar, o ``None`` para
             el listado general del usuario.
-        skip: Cantidad de registros a omitir.
+        offset: Cantidad de registros a omitir.
         limit: Cantidad máxima de registros a devolver.
 
     Returns:
         str: Clave Redis en el formato
-        ``fichas:usuario:<id_usuario>:<id_au>:<skip>:<limit>``.
+        ``fichas:usuario:<id_usuario>:<id_au>:<offset>:<limit>``.
     """
-    return (
-        f"fichas:usuario:{id_usuario}:{id_au}:{skip}:{limit}:{orden_por or 'sin_orden'}"
-    )
+    return f"fichas:usuario:{id_usuario}:{id_au}:{offset}:{limit}:{orden_por or 'sin_orden'}"
 
 
 def crear_ficha_personaje(
@@ -146,30 +144,31 @@ def obtener_fichas_por_usuario(
     db: Session,
     id_usuario: uuid.UUID,
     orden_por: Optional[str] = None,
-    skip: int = 0,
-    limit: int = 100,
+    page: int = 1,
+    limit: int = 10,
 ) -> list[FichaPersonaje] | list[dict]:
     """Lista fichas del usuario, sirviendo desde cache cuando es posible.
 
     Args:
         db: Sesión de base de datos.
         id_usuario: Identificador UUID del usuario propietario.
-        skip: Cantidad de registros a omitir.
+        page: Número de página para paginación (base 1).
         limit: Cantidad máxima de registros a devolver.
 
     Returns:
         list[FichaPersonaje] | list[dict]: Entidades si la consulta fue
         a base de datos, o una lista de diccionarios si vino de cache.
     """
+    offset = (page - 1) * limit if page > 0 else 0
     cache_key = _cache_key_fichas_personajes(
-        id_usuario=id_usuario, skip=skip, limit=limit, orden_por=orden_por
+        id_usuario=id_usuario, offset=offset, limit=limit, orden_por=orden_por
     )
     resultado_cache = obtener_respuesta_cache(cache_key=cache_key)
     if resultado_cache:
         return resultado_cache
 
     fichas = ficha_personaje_repository.obtener_fichas_por_id_usuario(
-        db=db, id_usuario=id_usuario, skip=skip, limit=limit, orden_por=orden_por
+        db=db, id_usuario=id_usuario, offset=offset, limit=limit, orden_por=orden_por
     )
     fichas_json = json.dumps(
         [
@@ -217,8 +216,8 @@ def obtener_fichas_por_au(
     db: Session,
     id_usuario: uuid.UUID,
     id_au: uuid.UUID,
-    skip: int = 0,
-    limit: int = 100,
+    page: int = 1,
+    limit: int = 10,
 ) -> list[FichaPersonaje] | list[dict]:
     """Lista fichas de un AU concreto, sirviendo desde cache cuando es posible.
 
@@ -226,7 +225,7 @@ def obtener_fichas_por_au(
         db: Sesión de base de datos.
         id_usuario: Identificador UUID del usuario propietario.
         id_au: Identificador UUID del AU cuyas fichas se listarán.
-        skip: Cantidad de registros a omitir.
+        page: Número de página para paginación (base 1).
         limit: Cantidad máxima de registros a devolver.
 
     Returns:
@@ -237,10 +236,11 @@ def obtener_fichas_por_au(
         ErrorNoEncontrado: Si el AU no existe.
         AppException: Si el AU no pertenece al usuario (403).
     """
+    offset = (page - 1) * limit if page > 0 else 0
     cache_key = _cache_key_fichas_personajes(
         id_usuario=id_usuario,
         id_au=id_au,
-        skip=skip,
+        offset=offset,
         limit=limit,
     )
     resultado_cache = obtener_respuesta_cache(cache_key=cache_key)
@@ -256,7 +256,7 @@ def obtener_fichas_por_au(
         )
 
     fichas = ficha_personaje_repository.obtener_fichas_por_au(
-        db=db, id_usuario=id_usuario, id_au=id_au, skip=skip, limit=limit
+        db=db, id_usuario=id_usuario, id_au=id_au, offset=offset, limit=limit
     )
     fichas_json = json.dumps(
         [
@@ -272,8 +272,8 @@ def obtener_fichas_por_nombre_personaje(
     db: Session,
     id_usuario: uuid.UUID,
     nombre_personaje: str,
-    skip: int = 0,
-    limit: int = 100,
+    page: int = 1,
+    limit: int = 10,
 ) -> list[FichaPersonaje]:
     """Busca fichas de personaje por nombre exacto.
 
@@ -281,7 +281,7 @@ def obtener_fichas_por_nombre_personaje(
         db: Sesión de base de datos.
         id_usuario: Identificador UUID del usuario propietario.
         nombre_personaje: Nombre de personaje a buscar.
-        skip: Cantidad de registros a omitir.
+        page: Número de página para paginación (base 1).
         limit: Cantidad máxima de registros a devolver.
 
     Returns:
@@ -294,11 +294,12 @@ def obtener_fichas_por_nombre_personaje(
         raise ErrorDatosInvalidos(
             mensaje="Error: Debe ingresar un nombre de personaje."
         )
+    offset = (page - 1) * limit if page > 0 else 0
     return ficha_personaje_repository.obtener_fichas_por_nombre_personaje(
         db=db,
         id_usuario=id_usuario,
         nombre_personaje=nombre_personaje,
-        skip=skip,
+        offset=offset,
         limit=limit,
     )
 
@@ -307,8 +308,8 @@ def obtener_fichas_por_signo(
     db: Session,
     id_usuario: uuid.UUID,
     signo_zodiacal: str,
-    skip: int = 0,
-    limit: int = 100,
+    page: int = 1,
+    limit: int = 10,
 ) -> list[FichaPersonaje]:
     """Filtra fichas de personaje por signo zodiacal.
 
@@ -316,7 +317,7 @@ def obtener_fichas_por_signo(
         db: Sesión de base de datos.
         id_usuario: Identificador UUID del usuario propietario.
         signo_zodiacal: Signo zodiacal a buscar.
-        skip: Cantidad de registros a omitir.
+        page: Número de página para paginación (base 1).
         limit: Cantidad máxima de registros a devolver.
 
     Returns:
@@ -327,17 +328,18 @@ def obtener_fichas_por_signo(
     """
     if not signo_zodiacal:
         raise ErrorDatosInvalidos(mensaje="Error: Debe ingresar un signo zodiacal.")
+    offset = (page - 1) * limit if page > 0 else 0
     return ficha_personaje_repository.obtener_fichas_por_signo(
         db=db,
         id_usuario=id_usuario,
         signo_zodiacal=signo_zodiacal,
-        skip=skip,
+        offset=offset,
         limit=limit,
     )
 
 
 def obtener_fichas_por_sexo(
-    db: Session, id_usuario: uuid.UUID, sexo: str, skip: int = 0, limit: int = 100
+    db: Session, id_usuario: uuid.UUID, sexo: str, page: int = 1, limit: int = 10
 ) -> list[FichaPersonaje]:
     """Filtra fichas de personaje por sexo.
 
@@ -345,7 +347,7 @@ def obtener_fichas_por_sexo(
         db: Sesión de base de datos.
         id_usuario: Identificador UUID del usuario propietario.
         sexo: Valor de sexo a buscar.
-        skip: Cantidad de registros a omitir.
+        page: Número de página para paginación (base 1).
         limit: Cantidad máxima de registros a devolver.
 
     Returns:
@@ -356,8 +358,9 @@ def obtener_fichas_por_sexo(
     """
     if not sexo:
         raise ErrorDatosInvalidos(mensaje="Error: Debe ingresar un sexo.")
+    offset = (page - 1) * limit if page > 0 else 0
     return ficha_personaje_repository.obtener_fichas_por_sexo(
-        db=db, id_usuario=id_usuario, sexo=sexo, skip=skip, limit=limit
+        db=db, id_usuario=id_usuario, sexo=sexo, offset=offset, limit=limit
     )
 
 
@@ -365,8 +368,8 @@ def obtener_fichas_por_cumpleanos(
     db: Session,
     id_usuario: uuid.UUID,
     fecha_cumpleanos: date,
-    skip: int = 0,
-    limit: int = 100,
+    page: int = 1,
+    limit: int = 10,
 ) -> list[FichaPersonaje]:
     """Filtra fichas por una fecha de cumpleaños exacta.
 
@@ -374,23 +377,24 @@ def obtener_fichas_por_cumpleanos(
         db: Sesión de base de datos.
         id_usuario: Identificador UUID del usuario propietario.
         fecha_cumpleanos: Fecha exacta de cumpleaños a buscar.
-        skip: Cantidad de registros a omitir.
+        page: Número de página para paginación (base 1).
         limit: Cantidad máxima de registros a devolver.
 
     Returns:
         list[FichaPersonaje]: Fichas con esa fecha de cumpleaños.
     """
+    offset = (page - 1) * limit if page > 0 else 0
     return ficha_personaje_repository.obtener_fichas_por_cumpleanos(
         db=db,
         id_usuario=id_usuario,
         fecha_cumpleanos=fecha_cumpleanos,
-        skip=skip,
+        offset=offset,
         limit=limit,
     )
 
 
 def obtener_fichas_por_dia_cumpleanos(
-    db: Session, id_usuario: uuid.UUID, dia: int, skip: int = 0, limit: int = 100
+    db: Session, id_usuario: uuid.UUID, dia: int, page: int = 1, limit: int = 10
 ) -> list[FichaPersonaje]:
     """Filtra fichas cuyo cumpleaños cae en un día del mes (1-31).
 
@@ -398,7 +402,7 @@ def obtener_fichas_por_dia_cumpleanos(
         db: Sesión de base de datos.
         id_usuario: Identificador UUID del usuario propietario.
         dia: Día del mes a buscar.
-        skip: Cantidad de registros a omitir.
+        page: Número de página para paginación (base 1).
         limit: Cantidad máxima de registros a devolver.
 
     Returns:
@@ -409,13 +413,14 @@ def obtener_fichas_por_dia_cumpleanos(
     """
     if dia < 1 or dia > 31:
         raise ErrorDatosInvalidos(mensaje="Error: El día debe estar entre 1 y 31.")
+    offset = (page - 1) * limit if page > 0 else 0
     return ficha_personaje_repository.obtener_fichas_por_dia_cumpleanos(
-        db=db, id_usuario=id_usuario, dia=dia, skip=skip, limit=limit
+        db=db, id_usuario=id_usuario, dia=dia, offset=offset, limit=limit
     )
 
 
 def obtener_fichas_por_mes_cumpleanos(
-    db: Session, id_usuario: uuid.UUID, mes: int, skip: int = 0, limit: int = 100
+    db: Session, id_usuario: uuid.UUID, mes: int, page: int = 1, limit: int = 10
 ) -> list[FichaPersonaje]:
     """Filtra fichas cuyo cumpleaños cae en un mes (1-12).
 
@@ -423,7 +428,7 @@ def obtener_fichas_por_mes_cumpleanos(
         db: Sesión de base de datos.
         id_usuario: Identificador UUID del usuario propietario.
         mes: Mes a buscar.
-        skip: Cantidad de registros a omitir.
+        page: Número de página para paginación (base 1).
         limit: Cantidad máxima de registros a devolver.
 
     Returns:
@@ -434,8 +439,9 @@ def obtener_fichas_por_mes_cumpleanos(
     """
     if mes < 1 or mes > 12:
         raise ErrorDatosInvalidos(mensaje="Error: El mes debe estar entre 1 y 12.")
+    offset = (page - 1) * limit if page > 0 else 0
     return ficha_personaje_repository.obtener_fichas_por_mes_cumpleanos(
-        db=db, id_usuario=id_usuario, mes=mes, skip=skip, limit=limit
+        db=db, id_usuario=id_usuario, mes=mes, offset=offset, limit=limit
     )
 
 

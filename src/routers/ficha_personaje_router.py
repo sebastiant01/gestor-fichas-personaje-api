@@ -23,12 +23,12 @@ class FiltroRequest(BaseModel):
     """Parámetros de paginación reutilizados en rutas de búsqueda.
 
     Attributes:
-        skip: Cantidad de registros a omitir.
+        page: Número de página para paginación (base 1).
         limit: Cantidad máxima de registros a devolver (1-100).
     """
 
-    skip: int = Field(default=0, ge=0)
-    limit: int = Field(default=100, ge=1, le=100)
+    page: int = Field(default=1, ge=1)
+    limit: int = Field(default=10, ge=1, le=100)
 
 
 @ficha_router.get(
@@ -45,7 +45,7 @@ def obtener_fichas_por_usuario(
     """Lista todas las fichas de personaje del usuario autenticado.
 
     Args:
-        filtros: Parámetros de paginación (``skip`` y ``limit``).
+        filtros: Parámetros de paginación (``page`` y ``limit``).
         db: Sesión de base de datos inyectada por dependencia.
         payload: Payload del JWT verificado.
 
@@ -55,7 +55,7 @@ def obtener_fichas_por_usuario(
     return ficha_personaje_service.obtener_fichas_por_usuario(
         db=db,
         id_usuario=get_id_usuario(payload=payload),
-        skip=filtros.skip,
+        page=filtros.page,
         limit=filtros.limit,
         orden_por=orden_por,
     )
@@ -90,7 +90,7 @@ def obtener_fichas_por_nombre(
         db=db,
         id_usuario=get_id_usuario(payload=payload),
         nombre_personaje=nombre_personaje,
-        skip=filtros.skip,
+        page=filtros.page,
         limit=filtros.limit,
     )
 
@@ -124,7 +124,7 @@ def obtener_fichas_por_signo(
         db=db,
         id_usuario=get_id_usuario(payload=payload),
         signo_zodiacal=signo_zodiacal,
-        skip=filtros.skip,
+        page=filtros.page,
         limit=filtros.limit,
     )
 
@@ -158,7 +158,7 @@ def obtener_fichas_por_sexo(
         db=db,
         id_usuario=get_id_usuario(payload=payload),
         sexo=sexo,
-        skip=filtros.skip,
+        page=filtros.page,
         limit=filtros.limit,
     )
 
@@ -189,7 +189,7 @@ def obtener_fichas_por_cumpleanos(
         db=db,
         id_usuario=get_id_usuario(payload=payload),
         fecha_cumpleanos=fecha_cumpleanos,
-        skip=filtros.skip,
+        page=filtros.page,
         limit=filtros.limit,
     )
 
@@ -224,7 +224,7 @@ def obtener_fichas_por_dia_cumpleanos(
         db=db,
         id_usuario=get_id_usuario(payload=payload),
         dia=dia,
-        skip=filtros.skip,
+        page=filtros.page,
         limit=filtros.limit,
     )
 
@@ -259,7 +259,7 @@ def obtener_fichas_por_mes_cumpleanos(
         db=db,
         id_usuario=get_id_usuario(payload=payload),
         mes=mes,
-        skip=filtros.skip,
+        page=filtros.page,
         limit=filtros.limit,
     )
 

@@ -167,7 +167,7 @@ La documentación interactiva se encuentra disponible en:
 ### Universos Alternos (`/aus`)
 | Método | Endpoint | Descripción | Código | Auth |
 | :--- | :--- | :--- | :---: | :---: |
-| `GET` | `/aus/` | Lista los AUs del usuario (parámetros `skip` y `limit`, cacheado en Redis). | `200` | JWT |
+| `GET` | `/aus/` | Lista los AUs del usuario (parámetros `page` y `limit`, cacheado en Redis). | `200` | JWT |
 | `GET` | `/aus/buscar?nombre_au=` | Busca un AU del usuario por coincidencia exacta de nombre. | `200` | JWT |
 | `GET` | `/aus/{id_au}` | Obtiene el detalle de un AU por su UUID. | `200` | JWT |
 | `GET` | `/aus/{id_au}/fichas` | Lista todas las fichas de personajes asociadas a un AU (cacheado en Redis). | `200` | JWT |
@@ -180,7 +180,7 @@ La documentación interactiva se encuentra disponible en:
 ### Fichas de Personaje (`/fichas`)
 | Método | Endpoint | Descripción | Código | Auth |
 | :--- | :--- | :--- | :---: | :---: |
-| `GET` | `/fichas/` | Lista todas las fichas del usuario autenticado (paginación `skip`, `limit`, cacheado). | `200` | JWT |
+| `GET` | `/fichas/` | Lista todas las fichas del usuario autenticado (paginación `page`, `limit`, cacheado). | `200` | JWT |
 | `GET` | `/fichas/{id_ficha}` | Obtiene el detalle de una ficha por su UUID. | `200` | JWT |
 | `GET` | `/fichas/buscar/nombre?nombre_personaje=` | Busca fichas por nombre de personaje (paginado). | `200` | JWT |
 | `GET` | `/fichas/buscar/signo?signo_zodiacal=` | Busca fichas por signo zodiacal (paginado). | `200` | JWT |
@@ -210,7 +210,7 @@ La documentación interactiva se encuentra disponible en:
 ## Caché con Redis
 
 Se utiliza una estrategia **Cache-Aside**:
-1. Para peticiones de listados (`/aus/`, `/fichas/`, `/aus/{id_au}/fichas`), se calcula una clave única basada en el usuario y los parámetros de paginación (`skip`, `limit`).
+1. Para peticiones de listados (`/aus/`, `/fichas/`, `/aus/{id_au}/fichas`), se calcula una clave única basada en el usuario y los parámetros de paginación (`page`, `limit`).
 2. Si la clave reside en Redis, se deserializa el JSON y se entrega de inmediato evitando consultas a la base de datos.
 3. Si la clave no existe (o expira su TTL de 120 segundos), se realiza la consulta a PostgreSQL, se serializa el resultado en Redis y se entrega al cliente.
 4. **Invalidación proactiva**: Toda acción de creación, actualización o eliminación elimina las claves cacheadas mediante prefijos (`invalidar_cache_por_prefijo`), garantizando consistencia.
