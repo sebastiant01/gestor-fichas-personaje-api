@@ -5,6 +5,9 @@ name: CI Back-End - Pruebas y verificaciones
         branches:
             - main
 
+permissions:
+    contents: read
+
 jobs:
     verificar:
         name: Verificar código formato PEP 8 y ejecutar testing
