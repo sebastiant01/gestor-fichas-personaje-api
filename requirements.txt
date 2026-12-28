@@ -25,6 +25,7 @@ pytest-xdist==3.8.0
 # --- Seguridad ---
 argon2-cffi==25.1.0
 PyJWT==2.13.0
+slowapi==0.1.10
 
 # --- Variables de Entorno ---
 python-dotenv==1.0.1

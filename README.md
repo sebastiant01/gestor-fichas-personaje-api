@@ -45,6 +45,7 @@ El acceso y las operaciones de administración se encuentran protegidos mediante
   - Por fecha exacta de cumpleaños (`YYYY-MM-DD`).
   - Por día específico del mes (1 a 31).
   - Por mes de cumpleaños (1 a 12).
+- **Rate Limiting en login**: `POST /auth/login` limitado a 3 peticiones por hora por IP (`slowapi` con almacenamiento en Redis); al exceder el límite responde HTTP 429.
 - **Estrategia de Caché de Alto Rendimiento**: Implementación de *cache-aside* en listados con Redis y degradación tolerante a fallos si Redis no está activo.
 - **Gestión determinística de imágenes**: Subida a Cloudinary con `public_id` basado en el UUID de la ficha, permitiendo reemplazo automático sin dejar archivos huérfanos.
 - **Documentación OpenAPI interactiva**: Swagger UI y ReDoc autogenerados.
@@ -62,7 +63,7 @@ El acceso y las operaciones de administración se encuentran protegidos mediante
 - **Base de Datos**: [PostgreSQL](https://www.postgresql.org/) en la nube ([Neon](https://neon.tech/))
 - **Migraciones**: [Alembic](https://alembic.sqlalchemy.org/)
 - **Validación y Esquemas**: [Pydantic v2](https://docs.pydantic.dev/)
-- **Seguridad**: [Argon2](https://github.com/hynek/argon2-cffi) (`argon2-cffi`) para hasheo de contraseñas y [PyJWT](https://pyjwt.readthedocs.io/) para tokens JWT
+- **Seguridad**: [Argon2](https://github.com/hynek/argon2-cffi) (`argon2-cffi`) para hasheo de contraseñas, [PyJWT](https://pyjwt.readthedocs.io/) para tokens JWT y [slowapi](https://slowapi.readthedocs.io/) para rate limiting
 - **Caché**: [Redis](https://redis.io/) con `hiredis`
 - **Almacenamiento en la nube**: [Cloudinary](https://cloudinary.com/)
 - **Testing**: [Pytest](https://docs.pytest.org/), `pytest-cov`, `pytest-mock`, `pytest-asyncio`, `pytest-xdist`, `HTTPX` y SQLite en memoria (`StaticPool`)
@@ -115,7 +116,8 @@ gestor-fichas-personaje-api/
 │   │   ├── caching_redis.py      # Cliente Redis y funciones cache-aside
 │   │   ├── hash_password.py      # Hasheo y verificación con Argon2
 │   │   ├── image_manager.py      # Subida y borrado en Cloudinary
-│   │   └── jwt_auth.py           # Creación, verificación y renovación de JWT
+│   │   ├── jwt_auth.py           # Creación, verificación y renovación de JWT
+│   │   └── limiter_config.py     # Instancia de slowapi con almacenamiento en Redis
 │   └── tests/                    # Suite completa de tests unitarios y de integración
 │       ├── conftest.py           # Fixtures compartidas (SQLite en memoria, cliente HTTP, tokens)
 │       ├── repository-test/      # Tests directos sobre la capa de repositorio
@@ -149,7 +151,7 @@ La documentación interactiva se encuentra disponible en:
 ### Autenticación (`/auth`)
 | Método | Endpoint | Descripción | Código | Auth |
 | :--- | :--- | :--- | :---: | :---: |
-| `POST` | `/auth/login` | Login mediante OAuth2 Password Form (`username`, `password`). Emite access y refresh tokens. | `200` | No |
+| `POST` | `/auth/login` | Login mediante OAuth2 Password Form (`username`, `password`). Emite access y refresh tokens. Límite: 3 peticiones/hora por IP (`429` si se excede). | `200` / `429` | No |
 | `POST` | `/auth/refresh` | Emite un nuevo par de tokens a partir de un `refresh_token` válido. | `200` | No |
 
 ---
@@ -204,6 +206,7 @@ La documentación interactiva se encuentra disponible en:
     - **Access Token**: Token de corta duración para autorización en cabecera `Authorization: Bearer <token>`.
     - **Refresh Token**: Token de mayor vigencia para renovar el par sin requerir reingresar credenciales.
 - **Extracción segura**: Las rutas protegidas validan el payload del token (`sub`, `nombre_usuario`, `es_admin`) mediante la dependencia `verificar_admin`.
+- **Rate Limiting**: `/auth/login` está limitado a `3/hour` por dirección IP mediante `slowapi` (`limiter_config.py`), con almacenamiento en Redis. Al superar el límite se responde HTTP 429 con `"Demasiados intentos. Inténtelo de nuevo más tarde."`.
 
 ---
 

@@ -4,16 +4,24 @@ Fixtures compartidas de pytest: SQLite en memoria, cliente HTTP y tokens.
 Los tests de routers pueden definir fixtures locales adicionales (p. ej. ``usuario_admin``).
 """
 
+import os
+
+os.environ.setdefault("REDIST_HOST_NAME", "localhost")
+os.environ.setdefault("REDIS_PORT", "6379")
+os.environ.setdefault("REDIS_USERNAME", "default")
+os.environ.setdefault("REDIS_PASSWORD", "test")
+
 from typing import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
+from limits.storage import MemoryStorage
 
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 from sqlalchemy import create_engine
 
-from api_config import app
+from api_config import app, limiter
 from src.database.base import Base
 from src.entities.usuario import Usuario
 from src.entities.au import Au
@@ -78,7 +86,14 @@ def client(db: Session) -> Iterator[TestClient]:
     def override_get_db():
         yield db
 
+    almacenamiento_anterior = limiter._storage
+    limiter._storage = MemoryStorage()
+    limiter._limiter.storage = limiter._storage
+
     app.dependency_overrides[get_db] = override_get_db
     with TestClient(app) as c:
         yield c
     app.dependency_overrides.clear()
+
+    limiter._storage = almacenamiento_anterior
+    limiter._limiter.storage = almacenamiento_anterior

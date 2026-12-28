@@ -81,6 +81,9 @@ Uvicorn/Gunicorn necesitan resolver `api_config:app` directamente.
 - `jwt_auth.py`: creación, validación y renovación de JWT (access/refresh).
 - `image_manager.py`: subida/borrado en Cloudinary.
 - `caching_redis.py`: helpers de cache-aside.
+- `limiter_config.py`: instancia `limiter` de `slowapi` (clave por IP
+  remota, almacenamiento en Redis) usada para rate limiting en endpoints
+  sensibles como `/auth/login`. Se registra en `app.state.limiter`.
 
 ## Patrón de autenticación
 
@@ -91,6 +94,9 @@ Uvicorn/Gunicorn necesitan resolver `api_config:app` directamente.
   (`ACCESS_TOKEN_EXPIRE` en minutos, `REFRESH_TOKEN_EXPIRE` en días).
 - `verificar_admin` es la dependencia usada en absolutamente todos los
   endpoints protegidos.
+- `/auth/login` está protegido con rate limiting (`3/hour` por IP) vía
+  `@limiter.limit("3/hour")`; al excederlo se responde HTTP 429 mediante
+  el handler global de `RateLimitExceeded`.
 
 ## Patrón de caché (cache-aside)
 

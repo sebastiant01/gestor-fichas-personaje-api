@@ -75,6 +75,17 @@ mismo nombre.
     `mes` entre 1 y 12 — validado tanto en el `Query` de FastAPI como de
     nuevo en el service (`ErrorDatosInvalidos` si se viola).
 
+11. **Rate limiting en login**: el endpoint `POST /auth/login` tiene un
+    límite de 3 peticiones por hora por dirección IP (`3/hour` vía
+    `slowapi`, `key_func=get_remote_address`). Al superar el límite,
+    responde HTTP 429 con
+    `"Demasiados intentos. Inténtelo de nuevo más tarde."`. El limitador
+    se define en `src/utils/limiter_config.py` con almacenamiento en
+    Redis (`storage_uri` construido desde `REDIS_USERNAME`,
+    `REDIS_PASSWORD`, `REDIST_HOST_NAME` y `REDIS_PORT`).
+    *(`auth_router.login_usuario`, `api_config.app.state.limiter`,
+    `exception_handlers.rate_limit_exceeded_handler`)*
+
 ## Schemas — campos exactos
 
 ### `AuCreate` / `AuUpdate` / `AuResponse` (`src/schemas/au_schema.py`)
