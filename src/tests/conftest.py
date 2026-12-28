@@ -3,6 +3,7 @@ Fixtures compartidas de pytest: SQLite en memoria, cliente HTTP y tokens.
 
 Los tests de routers pueden definir fixtures locales adicionales (p. ej. ``usuario_admin``).
 """
+
 import os
 
 os.environ.setdefault("REDIST_HOST_NAME", "localhost")

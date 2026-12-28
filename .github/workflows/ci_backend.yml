@@ -42,5 +42,5 @@ jobs:
               env:
                 DATABASE_URL: ${{ secrets.DATABASE_URL }}
               run: |
-                python -m black src/ --check --quiet
+                python -m black src/ --check
                 
