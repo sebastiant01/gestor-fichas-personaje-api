@@ -21,7 +21,11 @@ como mínimo un test en `service-test/` (y usualmente uno espejo en
   crea y destruye todas las tablas por test.
 - `db`: sesión por test, con `rollback()` al finalizar.
 - `client`: `TestClient` de FastAPI con `get_db` sobreescrito a la sesión
-  de test vía `app.dependency_overrides`.
+  de test vía `app.dependency_overrides`. Durante cada test sustituye
+  temporalmente el almacenamiento Redis del limitador por un
+  `MemoryStorage` limpio (`limits.storage.MemoryStorage`) y lo restaura
+  al finalizar, evitando interferencias entre workers de xdist y
+  dependencias de Redis en la suite.
 - `token_admin` / `headers_admin`: JWT y headers listos para peticiones
   autenticadas (requieren una fixture local `usuario_admin` en el archivo
   de test que los use).

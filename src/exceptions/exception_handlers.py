@@ -3,6 +3,7 @@
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import ResponseValidationError, RequestValidationError
+from slowapi.errors import RateLimitExceeded
 from src.exceptions.excepciones import AppException
 
 
@@ -104,6 +105,21 @@ def registrar_error_handlers(app: FastAPI) -> None:
             content={
                 "exito": False,
                 "mensaje": str(exc),
+            },
+        )
+
+    @app.exception_handler(RateLimitExceeded)
+    async def rate_limit_exceeded_handler(request: Request, exc: RateLimitExceeded):
+        """
+        Maneja errores cuando se supera el límite de peticiones permitido (rate limit).
+
+        Retorna HTTP 429 con el mensaje estándar de límite excedido.
+        """
+        return JSONResponse(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            content={
+                "exito": False,
+                "mensaje": "Demasiados intentos. Inténtelo de nuevo más tarde.",
             },
         )
 

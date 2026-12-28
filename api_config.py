@@ -12,6 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi import status
 
 from src.database.base import crear_tablas
+from src.utils.limiter_config import limiter
 
 from src.routers import auth_router
 from src.routers import usuario_router
@@ -56,6 +57,8 @@ app: FastAPI = FastAPI(
     summary='API REST del proyecto "Coche Biblioteca"',
     openapi_tags=tags_metadata,
 )
+
+app.state.limiter = limiter
 
 app.add_middleware(
     CORSMiddleware,

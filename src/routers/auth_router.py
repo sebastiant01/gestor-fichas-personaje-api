@@ -3,9 +3,10 @@
 from typing import Annotated
 
 from sqlalchemy.orm import Session
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from fastapi.security import OAuth2PasswordRequestForm
 
+from src.utils.limiter_config import limiter
 from src.entities.usuario import Usuario
 from src.schemas.auth_schema import TokenResponse, RefreshTokenResponse
 from src.services import usuario_service
@@ -22,7 +23,9 @@ auth_router: APIRouter = APIRouter(prefix="/auth", tags=["Auth"])
 
 
 @auth_router.post(path="/login", response_model=TokenResponse)
+@limiter.limit("3/hour")
 def login_usuario(
+    request: Request,
     credenciales: Annotated[OAuth2PasswordRequestForm, Depends()],
     db: Annotated[Session, Depends(get_db)],
 ):
@@ -33,6 +36,7 @@ def login_usuario(
     administrador y, de ser así, genera un access token y un refresh token.
 
     Args:
+        request: Petición HTTP entrante (requerida por el rate limiter).
         credenciales: Formulario OAuth2 con ``username`` y ``password``.
         db: Sesión de base de datos inyectada por dependencia.
 

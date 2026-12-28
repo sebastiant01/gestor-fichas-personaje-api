@@ -76,3 +76,23 @@ def test_refresh_token_exitoso(client: TestClient, usuario_admin: Usuario):
 def test_refresh_token_invalido(client: TestClient):
     response = client.post("/auth/refresh", json={"refresh_token": "token_invalido"})
     assert response.status_code == 401
+
+
+def test_login_rate_limit_excedido(client: TestClient, usuario_admin: Usuario):
+    for _ in range(3):
+        response = client.post(
+            "/auth/login",
+            data={"username": "coche", "password": "coche123"},
+        )
+        assert response.status_code == 200
+
+    response = client.post(
+        "/auth/login",
+        data={"username": "coche", "password": "coche123"},
+    )
+    assert response.status_code == 429
+    assert response.json()["exito"] is False
+    assert (
+        response.json()["mensaje"]
+        == "Demasiados intentos. Inténtelo de nuevo más tarde."
+    )
